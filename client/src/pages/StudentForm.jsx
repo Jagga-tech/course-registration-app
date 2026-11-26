@@ -36,6 +36,7 @@ export default function StudentForm() {
   const navigate = useNavigate();
   const { lookups } = useLookups();
   const [form, setForm] = useState(isNew ? blank : null);
+  const [originalForm, setOriginalForm] = useState(isNew ? blank : null);
   const [errors, setErrors] = useState({});
   const [msg, setMsg] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -45,11 +46,21 @@ export default function StudentForm() {
     api(`/students/${sid}`).then((r) => {
       if (!r.ok) return setMsg({ type: 'error', text: r.error });
       const s = r.data;
-      setForm({
-        sid: String(s.sid), fname: s.fname, minit: s.minit || '', lname: s.lname, email: s.email,
-        bdate: s.bdate, class_level: s.class_level, major_dcode: s.major_dcode || '',
+
+      const initialForm = {
+        sid: String(s.sid),
+        fname: s.fname,
+        minit: s.minit || '',
+        lname: s.lname,
+        email: s.email,
+        bdate: s.bdate,
+        class_level: s.class_level,
+        major_dcode: s.major_dcode || '',
         phones: s.phones.length ? s.phones : ['']
-      });
+      };
+
+      setForm(initialForm);
+      setOriginalForm(initialForm);
     });
   }, [sid]);
 
@@ -77,7 +88,14 @@ export default function StudentForm() {
     navigate(`/students?q=${isNew ? form.sid : sid}`, { state: { msg: { type: 'success', text: r.data.message } } });
   };
 
-  const cancel = () => navigate(-1);
+  const cancel = () => {
+    const hasChanges =
+      JSON.stringify(form) !== JSON.stringify(originalForm);
+
+    if (!hasChanges || window.confirm('Discard your unsaved changes?')) {
+      navigate(-1);
+    }
+  };
 
   return (
     <>
