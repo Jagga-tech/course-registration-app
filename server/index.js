@@ -1,4 +1,5 @@
 import express from 'express';
+import rateLimit from 'express-rate-limit';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +15,17 @@ import lookups from './routes/lookups.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
+
+// Render sits behind one proxy; trusting it gives the limiter each visitor's real IP.
+if (process.env.RENDER) app.set('trust proxy', 1);
+// ponytail: one in-memory limit for everything, per-route limits or a shared store if this ever runs on more than one instance
+app.use(rateLimit({
+  windowMs: 60_000,
+  limit: Number(process.env.RATE_LIMIT_PER_MINUTE || 300),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests. Wait a minute and try again.' }
+}));
 
 const allowedOrigins = (process.env.CORS_ORIGINS || 'https://jagga-tech.github.io')
   .split(',')
