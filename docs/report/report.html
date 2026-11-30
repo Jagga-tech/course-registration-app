@@ -29,7 +29,7 @@
 <body>
 
 <h1>Course Registration Web Application</h1>
-<p style="font-size:13pt;margin-bottom:6pt">An enterprise database application built on our University Course Registration System design</p>
+<p style="font-size:13pt;margin-bottom:6pt">Web app project for our University Course Registration database</p>
 <table class="meta">
   <tr><td><b>Team</b></td><td class="fill">Team XY: Chanpreet Singh, Omar Ahmed, [other members]</td></tr>
   <tr><td><b>Course</b></td><td>Database Systems · Instructor: Tian Zhou</td></tr>
@@ -39,21 +39,21 @@
 </table>
 
 <h2>1. Application Summary</h2>
-<p>Our application is a web front end for the course registration database we designed in the previous assignment. It lets registrar staff and instructors manage the main activities of a registration system without writing SQL. Users can search students by name, email, ID, major and class level, add new students and edit existing ones. They can browse course sections by term and department with live seat counts, enroll a student in a section, and record a student's status and final grade on the section roster. A student's courses page joins five tables to show every section a student has taken, with the instructor, grade and a GPA calculated in SQL. A reports page groups the data by department, instructor and course.</p>
-<p>The backend is written in JavaScript with Node.js and Express and talks to a local MySQL 8 database through the mysql2 driver. Every user-supplied value is passed as a parameter of a prepared statement, and all filtering, joining and aggregation happens in SQL. JavaScript only validates input, controls the flow of a request and formats results. The frontend is a React single-page application built with Vite and styled with plain CSS. It works on phones as well as desktop browsers.</p>
-<p>The code is on GitHub. Besides opening the app at http://localhost:3000, the interface is also published on GitHub Pages by a GitHub Actions workflow. That page still sends every request to the server on our computer, so all data stays in the local MySQL database the assignment requires. The server accepts browser requests only from our own pages (CORS) and limits each client to 300 requests per minute to protect the database.</p>
-<p>The enrollment feature enforces two rules that the schema alone cannot express. A student must have passed every prerequisite of a course before registering. If a section is already at capacity, the student is placed on the waitlist instead of being enrolled. Both checks run inside a transaction that locks the section row, so two simultaneous registrations cannot overfill a section.</p>
+<p>For this project we built a web app on top of the course registration database we designed in the last assignment. The idea is that someone in the registrar's office or an instructor can do their normal work through the browser without ever writing SQL. In our app you can search for students, add a new student, and edit a student's info. You can also look through the sections for a term and see how many seats are left, enroll a student in a section, and enter grades on the section roster. We also made a page that shows all the courses a student has taken, with their GPA, and a reports page with summary numbers by department, instructor, and course.</p>
+<p>We wrote the backend in JavaScript using Node.js and Express, and it connects to MySQL 8 on our computer using the mysql2 package. Anything the user types is sent to MySQL as a parameter (the ? placeholders), never pasted into the SQL string. All the filtering, joins and counting happen in SQL. JavaScript only checks the input and displays the results. For the frontend we used React with Vite and plain CSS, and we made sure it also works on a phone.</p>
+<p>Our code is on GitHub. You can open the app at http://localhost:3000, and we also put the interface on GitHub Pages using a GitHub Actions workflow. The Pages version still talks to the server running on our computer, so the data always stays in our local MySQL database like the assignment asks. To keep the server safe, it only accepts requests from our own pages, and it limits each user to 300 requests per minute.</p>
+<p>Enrolling a student was the trickiest part, because the tables alone can't enforce two rules we wanted. First, a student has to pass all the prerequisites before taking a course. Second, if a section is full, the student goes on the waitlist instead. Our code checks both of these inside one transaction and locks the section while it checks, so two people enrolling at the same time can't overfill a class.</p>
 
 <h2>2. Updated ER Diagram and Relational Schema</h2>
 <figure><img src="img/updated_er.png" style="max-height:8.3in"><figcaption>Figure 1. Updated ER diagram (Chen / Elmasri–Navathe notation). Double lines are total participation; SECTION is a weak entity identified through HAS_SECTION.</figcaption></figure>
 <figure class="pb"><img src="img/updated_schema.png" style="max-height:8.6in"><figcaption>Figure 2. Relational schema. Underlined attributes are primary keys; each arrow is a foreign key pointing to the primary key it references.</figcaption></figure>
 
 <h2>3. Changes from the Previous Design</h2>
-<p>We kept the entities, relationships and keys from our final ER design and made four changes while implementing it. First, we added a <b>GRADE_SCALE</b> lookup table (Grade, Points, Counts_in_gpa, Is_passing). In the earlier design, the meaning of a grade, such as how many grade points an A- is worth and whether a C- counts as passing, existed only in application logic. Storing it in a table lets the database calculate GPA and check prerequisites with plain joins. It also lets ENROLLMENT.Grade be a foreign key instead of a hard-coded list. The table keeps the dependency Grade → Points out of ENROLLMENT, where it would otherwise be a transitive dependency on the registration key.</p>
-<p>Second, we renamed two attributes that clash with SQL keywords. Rank became <code>instr_rank</code> because RANK is a reserved word in MySQL 8, and Class became <code>class_level</code> for clarity. Third, we added CHECK constraints for business values that were only described in words before: allowed semesters, class levels, instructor ranks, enrollment statuses, unit and capacity ranges, and that a course cannot be its own prerequisite. Fourth, we made the referential actions explicit. Deleting a student, section or instructor that history depends on is restricted, deleting a student cascades to their phone numbers, and deleting a classroom sets the room of its sections to NULL. We also added three indexes to speed up the searches the application runs most often.</p>
+<p>We kept the same entities, relationships and keys from our final ER diagram, but we changed four things once we started building. The biggest change is a new lookup table called <b>GRADE_SCALE</b> (Grade, Points, Counts_in_gpa, Is_passing). Before, nothing in the database said that an A- is worth 3.7 points or that a D doesn't count as passing. Putting that in a table lets MySQL calculate GPA and check prerequisites with simple joins, and ENROLLMENT.Grade can now be a foreign key instead of a hard-coded list. It also helps with normalization: if we stored the points in ENROLLMENT, we would have the transitive dependency enrollment key → Grade → Points.</p>
+<p>Second, we renamed two attributes. Rank became <code>instr_rank</code> because RANK is a reserved word in MySQL 8, and Class became <code>class_level</code> so it is clearer. Third, we added CHECK constraints for rules we had only written in words before, like the allowed semesters, class levels, ranks and statuses, the ranges for units and capacity, and that a course can't be its own prerequisite. Fourth, we decided what happens on delete. You can't delete a student, section or instructor that still has history attached. Deleting a student also deletes their phone numbers, and deleting a classroom just sets the room to NULL in its sections. We also added three indexes to make our most common searches faster.</p>
 
 <h2>4. Functional Dependencies and Third Normal Form</h2>
-<p>A relation is in 3NF when, for every non-trivial functional dependency X → A, either X is a superkey or A is part of a candidate key. The table lists the dependencies we identified from the requirements. In every relation the left side of each dependency is a candidate key, so every relation is in fact in Boyce–Codd Normal Form, which implies 3NF.</p>
+<p>A table is in 3NF if, for every functional dependency X → A (where A is not part of X), either X is a superkey or A is part of a candidate key. Below are the functional dependencies we found for each table, based on our requirements. In every table, the left side of each dependency is a candidate key, so our tables are actually in BCNF, which also means they are in 3NF.</p>
 <table>
   <tr><th style="width:20%">Relation</th><th>Functional dependencies</th><th style="width:20%">Candidate keys</th></tr>
   <tr><td>DEPARTMENT</td><td>Dcode → Dname, Office, Phone, Chair_iid, Chair_start_date; Dname → Dcode</td><td>Dcode, Dname</td></tr>
@@ -67,11 +67,11 @@
   <tr><td>GRADE_SCALE</td><td>Grade → Points, Counts_in_gpa, Is_passing</td><td>Grade</td></tr>
   <tr><td>ENROLLMENT</td><td>(Sid, Cno, Semester, Year, Sec_no) → Reg_date, Status, Grade</td><td>(Sid, Cno, Semester, Year, Sec_no)</td></tr>
 </table>
-<p>The design is in 1NF because every attribute is atomic. The multivalued Phone attribute was moved to STUDENT_PHONE, the composite Name of a student was split into Fname, Minit and Lname, and the derived GPA is calculated instead of stored. It is in 2NF because no non-key attribute depends on only part of a composite key. In SECTION, for example, Capacity and Iid describe the whole offering, not the course alone. In ENROLLMENT, Grade depends on the student and the specific section together.</p>
-<p>It is in 3NF because there are no transitive dependencies. We avoided several that would have been easy to introduce. A classroom's Seats are stored in CLASSROOM and not repeated in SECTION, since SECTION → (Building, Room_no) → Seats would be transitive. A course's Title and Units stay in COURSE rather than being copied into SECTION or ENROLLMENT. A department's name lives only in DEPARTMENT, while STUDENT, INSTRUCTOR and COURSE store just its code. Grade points live in GRADE_SCALE rather than in ENROLLMENT.</p>
+<p>Our design is in 1NF because every attribute holds one value. We moved the multivalued Phone attribute into its own table (STUDENT_PHONE), split the student's Name into Fname, Minit and Lname, and calculate GPA instead of storing it. It is in 2NF because no non-key attribute depends on just part of a composite key. For example, in SECTION, Capacity and Iid describe that specific section, not the course in general, and in ENROLLMENT the Grade depends on both the student and the section.</p>
+<p>It is in 3NF because there are no transitive dependencies. A few of these would have been easy to add by accident, so we made sure to avoid them. The number of seats in a room is stored only in CLASSROOM, not in SECTION, since SECTION → (Building, Room_no) → Seats would be transitive. A course's Title and Units stay in COURSE and are not copied into SECTION or ENROLLMENT. A department's name is only in DEPARTMENT, and the other tables just store the department code. Grade points are only in GRADE_SCALE.</p>
 
 <h2>5. Integrity Constraints</h2>
-<p>Entity integrity is enforced with a primary key on every table, including the composite keys of SECTION (the weak entity's owner key plus its partial key) and ENROLLMENT. Referential integrity is enforced by thirteen foreign keys, shown as arrows in Figure 2. We also used NOT NULL on every attribute the requirements make mandatory, UNIQUE on Dname and on both email columns, and CHECK constraints for value ranges and allowed values. The full script is <code>db/schema.sql</code>. Two representative tables:</p>
+<p>Every table has a primary key, including the composite keys for SECTION (the owner's key plus the partial key, since it is a weak entity) and ENROLLMENT. We have thirteen foreign keys for referential integrity, which are the arrows in Figure 2. We also used NOT NULL on all the required attributes, UNIQUE on Dname and the email columns, and CHECK constraints for allowed values and ranges. The full script is in <code>db/schema.sql</code>. Here are two of the tables as examples:</p>
 <pre>CREATE TABLE section (
     cno VARCHAR(10) NOT NULL, semester VARCHAR(6) NOT NULL, year SMALLINT NOT NULL, sec_no CHAR(2) NOT NULL,
     days VARCHAR(5), start_time TIME, end_time TIME, capacity SMALLINT NOT NULL,
@@ -94,13 +94,13 @@ CREATE TABLE enrollment (
     CONSTRAINT fk_enrollment_student FOREIGN KEY (sid) REFERENCES student (sid) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_enrollment_section FOREIGN KEY (cno, semester, year, sec_no)
         REFERENCES section (cno, semester, year, sec_no) ON UPDATE CASCADE ON DELETE RESTRICT);</pre>
-<p>DEPARTMENT and INSTRUCTOR reference each other, because an instructor works in a department and a department is chaired by an instructor. We create DEPARTMENT first with a nullable Chair_iid, add the foreign key after INSTRUCTOR exists, and fill in chairs once the instructors are loaded. The sample-data script (<code>db/seed.sql</code>) loads 4 departments, 11 instructors, 32 students, 15 courses, 12 prerequisites, 6 classrooms, 36 sections across four terms and 266 registrations. Fall 2025 and Spring 2026 are graded, Fall 2026 is in progress, and Spring 2027 is open for registration.</p>
+<p>One tricky part was that DEPARTMENT and INSTRUCTOR point to each other: an instructor works in a department, and a department is chaired by an instructor. To get around this, we create DEPARTMENT first with Chair_iid allowed to be NULL, add that foreign key after INSTRUCTOR is created, and fill in the chairs after the instructors are loaded. Our sample data script (<code>db/seed.sql</code>) adds 4 departments, 11 instructors, 32 students, 15 courses, 12 prerequisites, 6 classrooms, 36 sections over four terms, and 266 registrations. Fall 2025 and Spring 2026 already have grades, Fall 2026 is the current term, and Spring 2027 is open for registration.</p>
 
 <h2>6. SQL for the Required Features</h2>
-<p>All queries are prepared statements. The <code>?</code> placeholders are filled by the mysql2 driver, so user input is never concatenated into SQL text. Where a filter is optional, the backend adds that condition and its parameter only when the user fills the field in.</p>
+<p>All of our queries are prepared statements. The mysql2 driver fills in each <code>?</code>, so user input never becomes part of the SQL text, which protects against SQL injection. When a filter is optional, the backend only adds that condition if the user actually filled in the field.</p>
 
 <h3>6.1 View and search: students</h3>
-<p>This lets staff find a student by any part of their name or email, or the start of their ID, and narrow the list by major and class level. It joins DEPARTMENT to show the major's name and STUDENT_PHONE to list every phone number.</p>
+<p>This lets a user find a student by part of their name or email, or by the start of their ID, and then narrow it down by major and class level. It joins DEPARTMENT to show the major's full name and STUDENT_PHONE to list all of the student's phone numbers.</p>
 <pre>SELECT s.sid, s.fname, s.minit, s.lname, s.email, s.bdate, s.class_level, s.major_dcode,
        d.dname AS major_name, GROUP_CONCAT(p.phone ORDER BY p.phone SEPARATOR ', ') AS phones
 FROM student s
@@ -112,7 +112,7 @@ GROUP BY s.sid, s.fname, s.minit, s.lname, s.email, s.bdate, s.class_level, s.ma
 ORDER BY s.lname, s.fname;</pre>
 
 <h3>6.2 View and search: sections with seats left (join and aggregate)</h3>
-<p>Students and advisors use this to find a section to register for. It joins four tables and counts enrolled and waitlisted students per section, and the "open seats only" option is a HAVING condition on the computed seats.</p>
+<p>This helps a student or advisor find a section to sign up for. It joins four tables and counts how many students are enrolled and waitlisted in each section. If the user checks "open seats only", we use a HAVING condition on the seats left.</p>
 <pre>SELECT sec.cno, c.title, sec.semester, sec.year, sec.sec_no, sec.days, sec.start_time, sec.end_time,
        sec.building, sec.room_no, sec.capacity, i.name AS instructor,
        COUNT(CASE WHEN e.status = 'Enrolled' THEN 1 END) AS enrolled,
@@ -130,13 +130,13 @@ HAVING seats_left &gt; 0
 ORDER BY sec.year DESC, FIELD(sec.semester, 'Fall', 'Summer', 'Spring'), sec.cno, sec.sec_no;</pre>
 
 <h3>6.3 Insert: add a student (STUDENT and STUDENT_PHONE)</h3>
-<p>This adds a new student and their phone numbers in one transaction, so a failed phone insert never leaves a half-created student behind.</p>
+<p>This adds a new student and their phone numbers. Both inserts run in one transaction, so if something fails partway we don't end up with half a student saved.</p>
 <pre>INSERT INTO student (sid, fname, minit, lname, email, bdate, class_level, major_dcode)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?);
 INSERT INTO student_phone (sid, phone) VALUES (?, ?);   -- once per phone number</pre>
 
 <h3>6.4 Update: edit a student</h3>
-<p>This corrects a student's details or records a change of major. The WHERE clause targets one primary key, and the API reports an error if no row matched. Phone numbers are replaced as a set inside the same transaction.</p>
+<p>This lets the user fix a student's info or change their major. The WHERE clause uses the primary key, so only that one student is changed, and the app shows an error if the student doesn't exist. The phone numbers are replaced in the same transaction.</p>
 <pre>UPDATE student
 SET fname = ?, minit = ?, lname = ?, email = ?, bdate = ?, class_level = ?, major_dcode = ?
 WHERE sid = ?;
@@ -144,7 +144,7 @@ DELETE FROM student_phone WHERE sid = ?;
 INSERT INTO student_phone (sid, phone) VALUES (?, ?);</pre>
 
 <h3>6.5 Insert: enroll a student in a section (ENROLLMENT)</h3>
-<p>This is the main registration action. Inside one transaction the backend locks the section row, checks for missing prerequisites, counts the seats taken and inserts the registration as Enrolled or Waitlisted.</p>
+<p>This is the main registration feature. Inside one transaction, the backend locks the section row, checks which prerequisites the student hasn't passed yet, counts how many seats are taken, and then inserts the registration as either Enrolled or Waitlisted.</p>
 <pre>SELECT cno, capacity FROM section
 WHERE cno = ? AND semester = ? AND year = ? AND sec_no = ? FOR UPDATE;
 
@@ -161,12 +161,12 @@ INSERT INTO enrollment (sid, cno, semester, year, sec_no, reg_date, status)
 VALUES (?, ?, ?, ?, ?, ?, ?);                           -- status = 'Enrolled' or 'Waitlisted'</pre>
 
 <h3>6.6 Update: record status and final grade</h3>
-<p>Instructors use the section roster to record final grades, drop a student, or move a student off the waitlist when a seat opens. The update targets exactly one registration through the full primary key. The backend first checks that the grade exists in GRADE_SCALE and that promoting a waitlisted student would not exceed capacity.</p>
+<p>Instructors use the section roster to enter final grades, drop a student, or move someone off the waitlist when a seat opens up. The update uses the full primary key, so it only changes that one registration. Before updating, the backend checks that the grade exists in GRADE_SCALE and that moving a student from the waitlist won't go over capacity.</p>
 <pre>UPDATE enrollment SET status = ?, grade = ?
 WHERE sid = ? AND cno = ? AND semester = ? AND year = ? AND sec_no = ?;</pre>
 
 <h3>6.7 Multiple-table query: a student's courses and GPA</h3>
-<p>This gives an advisor a student's full record in one view: every section taken, with course title, units, instructor, status and grade. It joins five tables. The second query calculates the unit-weighted GPA in SQL, counting only grades that count toward GPA.</p>
+<p>This shows an advisor everything a student has taken on one page: each section with the course title, units, instructor, status and grade. It joins five tables. The second query calculates the student's GPA in SQL, weighted by units, and it only counts grades that actually count toward GPA.</p>
 <pre>SELECT e.semester, e.year, e.cno, c.title, c.units, e.sec_no, i.name AS instructor,
        e.status, e.grade, g.points
 FROM enrollment e
@@ -184,10 +184,10 @@ FROM enrollment e
 JOIN course c ON c.cno = e.cno
 JOIN grade_scale g ON g.grade = e.grade
 WHERE e.sid = ? AND g.counts_in_gpa = TRUE;</pre>
-<p>The section roster is a second join query. It lists the students in one section (ENROLLMENT joined to STUDENT), ordered so enrolled students come first and then the waitlist in registration order.</p>
+<p>The section roster is another join query. It shows the students in one section (ENROLLMENT joined with STUDENT), with the enrolled students first and then the waitlist in the order they registered.</p>
 
 <h3>6.8 Summary reports (GROUP BY with aggregates)</h3>
-<p><b>Enrollment by department.</b> This shows department chairs how full their sections are for a term, which helps them decide where to add or cut sections. A derived table first counts students per section, then the outer query groups the sections by department.</p>
+<p><b>Enrollment by department.</b> This shows a department chair how full their sections are for a term, which helps them decide if they need to add or cancel sections. First a subquery counts the students in each section, and then the outer query groups those sections by department.</p>
 <pre>SELECT d.dcode, d.dname, COUNT(*) AS sections, SUM(sc.capacity) AS seats,
        SUM(sc.enrolled) AS enrolled, SUM(sc.waitlisted) AS waitlisted,
        ROUND(100 * SUM(sc.enrolled) / SUM(sc.capacity), 1) AS fill_percent
@@ -203,8 +203,8 @@ JOIN course c ON c.cno = sc.cno
 JOIN department d ON d.dcode = c.dcode
 GROUP BY d.dcode, d.dname
 ORDER BY enrolled DESC;</pre>
-<p><b>Instructor teaching load.</b> This uses the same per-section counts, grouped by instructor. It shows each instructor's number of sections, total students, average class size (AVG) and largest class (MAX), so a chair can balance assignments.</p>
-<p><b>Grades by course.</b> This shows which courses students struggle in. For each course it reports the number of grades recorded, the average grade points, the number of A, D/F and W grades, and the pass rate.</p>
+<p><b>Instructor teaching load.</b> This uses the same per-section counts but groups them by instructor. It shows how many sections and students each instructor has, their average class size (AVG) and their biggest class (MAX), so a chair can balance teaching assignments.</p>
+<p><b>Grades by course.</b> This shows which courses students have the hardest time with. For each course it shows how many grades were recorded, the average grade points, how many A, D/F and W grades there were, and the pass rate.</p>
 <pre>SELECT c.cno, c.title, COUNT(*) AS graded,
        ROUND(AVG(CASE WHEN g.counts_in_gpa THEN g.points END), 2) AS avg_grade_points,
        SUM(CASE WHEN g.grade IN ('A', 'A-') THEN 1 ELSE 0 END) AS a_grades,
@@ -219,8 +219,8 @@ GROUP BY c.cno, c.title
 ORDER BY avg_grade_points DESC;</pre>
 
 <h2>7. Interface and Validation</h2>
-<p>The interface has a navigation bar with five sections: Home, Students, Sections, Enroll and Reports. On a phone it collapses into a menu button, and tables become stacked cards. Every form has labeled fields, marks required fields with an asterisk and has a Cancel button that leaves without saving. If the user has already typed changes into the student form, Cancel first asks them to confirm discarding those changes. After an insert or update, the app reloads the record from MySQL and shows a green confirmation message, so the user can see the change was saved.</p>
-<p>Input is validated twice. The browser checks required fields and formats before sending, and highlights the field that needs fixing. The backend repeats every check independently in <code>server/validate.js</code>, because a request can always bypass the browser. Errors from MySQL itself, such as a duplicate key, a missing foreign-key target or a CHECK violation, are caught and turned into plain messages, such as "A student with ID 220100148 already exists." The server never crashes or shows a raw SQL error.</p>
+<p>The app has a navigation bar with five pages: Home, Students, Sections, Enroll and Reports. On a phone, the menu turns into a button and the tables turn into cards so they are easier to read. All of our forms have labels, mark the required fields with a *, and have a Cancel button. If you already typed something into the student form, Cancel asks if you want to throw away your changes first. After you save something, the app reloads the record from MySQL and shows a green message, so you can see it was really saved.</p>
+<p>We check the input twice. The browser checks the required fields and formats first, and highlights any field that needs fixing. Then the backend checks everything again in <code>server/validate.js</code>, because someone could skip the browser and send a request directly. If MySQL itself rejects something, like a duplicate key, a foreign key that doesn't exist, or a CHECK violation, we catch the error and show a simple message, such as "A student with ID 220100148 already exists." The server never crashes or shows a raw SQL error.</p>
 <div class="two">
   <figure><img src="img/sections.png"><figcaption>Figure 3. Section search with seat counts.</figcaption></figure>
   <figure><img src="img/roster.png"><figcaption>Figure 4. Section roster with status and grade updates.</figcaption></figure>
@@ -231,11 +231,11 @@ ORDER BY avg_grade_points DESC;</pre>
 </div>
 
 <h3>Framework use (extra credit)</h3>
-<p>We used React for the user interface and Express for the server. React splits the interface into reusable components, such as the form field with its error message and the status badge. It keeps each form's values and errors in component state, which is what lets us show validation errors next to the right field and reset a form on Cancel. React Router gives each page its own URL, so a search or a section roster can be bookmarked and the browser's back button works. Express routes each API request to a handler and centralizes error handling in one middleware, which is how every database error gets a consistent message. The database work stays in SQL on the server; React never receives a whole table to filter.</p>
+<p>We used React for the frontend and Express for the server. React let us build reusable pieces, like a form field that shows its own error message and a status badge, and it keeps each form's values and errors in state. That is how we show errors next to the right field and reset a form when you click Cancel. React Router gives each page its own URL, so you can bookmark a search or a roster and the back button works. Express sends each API request to the right handler, and we handle all errors in one place so every database error gets the same kind of message. The database work still happens in SQL on the server; React never gets a whole table and filters it in JavaScript.</p>
 
 <h2>8. Testing Summary</h2>
 <p class="fill">We tested the application on [operating system and version] using [browser and version], and on [phone model] using [mobile browser].</p>
-<p>We wrote an automated suite of 18 API tests (<code>tests/api.test.js</code>, run with <code>npm test</code>). The tests confirm the response and then query MySQL directly to verify that each insert or update was saved and that it changed only the intended row. We also walked through every feature in the browser. The main cases are below. Every one gave the expected result.</p>
+<p>We wrote 18 automated API tests (<code>tests/api.test.js</code>, run with <code>npm test</code>). Each test checks the response and then queries MySQL directly to make sure the insert or update was really saved and that it only changed the row it was supposed to. We also tried every feature ourselves in the browser. Here are the main cases we tested. All of them worked as expected.</p>
 <table>
   <tr><th style="width:34%">Case</th><th>Input</th><th style="width:34%">Result</th></tr>
   <tr><td>Search with filters</td><td>Name "Nguyen", class level Sophomore</td><td>Only matching students are listed</td></tr>
