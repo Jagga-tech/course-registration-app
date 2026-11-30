@@ -31,15 +31,17 @@
 <h1>Course Registration Web Application</h1>
 <p style="font-size:13pt;margin-bottom:6pt">An enterprise database application built on our University Course Registration System design</p>
 <table class="meta">
-  <tr><td><b>Team</b></td><td class="fill">Team XY: [member names]</td></tr>
+  <tr><td><b>Team</b></td><td class="fill">Team XY: Chanpreet Singh, Omar Ahmed, [other members]</td></tr>
   <tr><td><b>Course</b></td><td>Database Systems · Instructor: Tian Zhou</td></tr>
   <tr><td><b>Demo video</b></td><td class="fill">[link to video, 7 minutes or less]</td></tr>
-  <tr><td><b>Source code</b></td><td class="fill">[GitHub repository link]</td></tr>
+  <tr><td><b>Source code</b></td><td>https://github.com/Jagga-tech/course-registration-app</td></tr>
+  <tr><td><b>Web interface</b></td><td>https://jagga-tech.github.io/course-registration-app/ (connects to the server running locally) or http://localhost:3000</td></tr>
 </table>
 
 <h2>1. Application Summary</h2>
 <p>Our application is a web front end for the course registration database we designed in the previous assignment. It lets registrar staff and instructors manage the main activities of a registration system without writing SQL. Users can search students by name, email, ID, major and class level, add new students and edit existing ones. They can browse course sections by term and department with live seat counts, enroll a student in a section, and record a student's status and final grade on the section roster. A student's courses page joins five tables to show every section a student has taken, with the instructor, grade and a GPA calculated in SQL. A reports page groups the data by department, instructor and course.</p>
 <p>The backend is written in JavaScript with Node.js and Express and talks to a local MySQL 8 database through the mysql2 driver. Every user-supplied value is passed as a parameter of a prepared statement, and all filtering, joining and aggregation happens in SQL. JavaScript only validates input, controls the flow of a request and formats results. The frontend is a React single-page application built with Vite and styled with plain CSS. It works on phones as well as desktop browsers.</p>
+<p>The code is on GitHub. Besides opening the app at http://localhost:3000, the interface is also published on GitHub Pages by a GitHub Actions workflow. That page still sends every request to the server on our computer, so all data stays in the local MySQL database the assignment requires. The server accepts browser requests only from our own pages (CORS) and limits each client to 300 requests per minute to protect the database.</p>
 <p>The enrollment feature enforces two rules that the schema alone cannot express. A student must have passed every prerequisite of a course before registering. If a section is already at capacity, the student is placed on the waitlist instead of being enrolled. Both checks run inside a transaction that locks the section row, so two simultaneous registrations cannot overfill a section.</p>
 
 <h2>2. Updated ER Diagram and Relational Schema</h2>
@@ -217,7 +219,7 @@ GROUP BY c.cno, c.title
 ORDER BY avg_grade_points DESC;</pre>
 
 <h2>7. Interface and Validation</h2>
-<p>The interface has a navigation bar with five sections: Home, Students, Sections, Enroll and Reports. On a phone it collapses into a menu button, and tables become stacked cards. Every form has labeled fields, marks required fields with an asterisk and has a Cancel button that leaves without saving. After an insert or update, the app reloads the record from MySQL and shows a green confirmation message, so the user can see the change was saved.</p>
+<p>The interface has a navigation bar with five sections: Home, Students, Sections, Enroll and Reports. On a phone it collapses into a menu button, and tables become stacked cards. Every form has labeled fields, marks required fields with an asterisk and has a Cancel button that leaves without saving. If the user has already typed changes into the student form, Cancel first asks them to confirm discarding those changes. After an insert or update, the app reloads the record from MySQL and shows a green confirmation message, so the user can see the change was saved.</p>
 <p>Input is validated twice. The browser checks required fields and formats before sending, and highlights the field that needs fixing. The backend repeats every check independently in <code>server/validate.js</code>, because a request can always bypass the browser. Errors from MySQL itself, such as a duplicate key, a missing foreign-key target or a CHECK violation, are caught and turned into plain messages, such as "A student with ID 220100148 already exists." The server never crashes or shows a raw SQL error.</p>
 <div class="two">
   <figure><img src="img/sections.png"><figcaption>Figure 3. Section search with seat counts.</figcaption></figure>
@@ -252,11 +254,11 @@ ORDER BY avg_grade_points DESC;</pre>
   <tr><td>Capacity</td><td>Promote a waitlisted student in full CS4660-01</td><td>Refused: section is full (8/8)</td></tr>
   <tr><td>Record a grade</td><td>Grade A- for the new registration; then invalid grade "Z"</td><td>A- saved to exactly one row; "Z" rejected</td></tr>
   <tr><td>Reports</td><td>All three reports, all terms and a single term</td><td>Grouped rows returned and displayed</td></tr>
-  <tr><td>Cancel</td><td>Edit a student, change a field, press Cancel</td><td>Returns to the list; nothing saved</td></tr>
+  <tr><td>Cancel</td><td>Edit a student, change a field, press Cancel</td><td>Asks to confirm discarding changes, then returns to the list; nothing saved</td></tr>
 </table>
 
 <h2>9. References</h2>
-<p>R. Elmasri and S. B. Navathe, <i>Fundamentals of Database Systems</i>, 7th ed., Pearson. Used for the ER notation and the ER-to-relational mapping. MySQL 8.0 Reference Manual, Oracle, https://dev.mysql.com/doc/refman/8.0/en/. Express 4 documentation, https://expressjs.com/. node-mysql2, https://github.com/sidorares/node-mysql2. React documentation, https://react.dev/. React Router, https://reactrouter.com/. Vite, https://vitejs.dev/. diagrams.net (draw.io), used to edit the diagrams. All sample data is fictional.</p>
+<p>R. Elmasri and S. B. Navathe, <i>Fundamentals of Database Systems</i>, 7th ed., Pearson. Used for the ER notation and the ER-to-relational mapping. MySQL 8.0 Reference Manual, Oracle, https://dev.mysql.com/doc/refman/8.0/en/. Express 4 documentation, https://expressjs.com/. node-mysql2, https://github.com/sidorares/node-mysql2. React documentation, https://react.dev/. React Router, https://reactrouter.com/. Vite, https://vitejs.dev/. express-rate-limit, https://github.com/express-rate-limit/express-rate-limit. GitHub Pages and GitHub Actions (actions/checkout, actions/setup-node, peaceiris/actions-gh-pages), used to publish the interface. Playwright, used to take the screenshots in this report. diagrams.net (draw.io), used to edit the diagrams. All sample data is fictional.</p>
 <p class="fill">[List any other code, templates, tutorials or AI tools your team used, as required by the originality policy.]</p>
 
 </body>
