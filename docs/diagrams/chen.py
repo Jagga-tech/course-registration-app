@@ -20,7 +20,7 @@ class Diagram:
         w = w or max(130, self._tw(name, 15) + 40)
         h = 44
         self.pos[key] = ("rect", x, y, w / 2, h / 2)
-        s = f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" fill="#d9d9d9" stroke="#111" stroke-width="1.5"/>'
+        s = f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" fill="#fff" stroke="#111" stroke-width="1.5"/>'
         if weak:
             s += f'<rect x="{x-w/2+5}" y="{y-h/2+5}" width="{w-10}" height="{h-10}" fill="none" stroke="#111" stroke-width="1.4"/>'
         s += f'<text x="{x}" y="{y+5.5}" text-anchor="middle" font-size="15" font-weight="400">{name}</text>'
@@ -31,7 +31,7 @@ class Diagram:
         h = 56
         self.pos[key] = ("diamond", x, y, w / 2, h / 2)
         pts = f"{x-w/2},{y} {x},{y-h/2} {x+w/2},{y} {x},{y+h/2}"
-        s = f'<polygon points="{pts}" fill="#d9d9d9" stroke="#111" stroke-width="1.5"/>'
+        s = f'<polygon points="{pts}" fill="#fff" stroke="#111" stroke-width="1.5"/>'
         if ident:
             iw, ih = w / 2 - 9, h / 2 - 6
             s += f'<polygon points="{x-iw},{y} {x},{y-ih} {x+iw},{y} {x},{y+ih}" fill="none" stroke="#111" stroke-width="1.3"/>'

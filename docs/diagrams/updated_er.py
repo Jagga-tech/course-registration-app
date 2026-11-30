@@ -103,8 +103,8 @@ d.card(680, 822, "N")
 d.card(552, 925, "N")
 d.card(552, 1075, "1")
 
-d.text(748, 470, "prerequisite", 11.5, italic=True, color="#555", anchor="start")
-d.text(600, 600, "course", 11.5, italic=True, color="#555", anchor="start")
+d.text(748, 470, "prerequisite", 11.5, italic=True, color="#111", anchor="start")
+d.text(600, 600, "course", 11.5, italic=True, color="#111", anchor="start")
 
 
 d.save("updated_er")

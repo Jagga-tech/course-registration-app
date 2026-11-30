@@ -51,14 +51,14 @@ class Diagram:
         h = 44
         st = "shape=ext;double=1;" if weak else ""
         self._cell(name, x - w / 2, y - h / 2, w, h,
-                   st + "rounded=0;whiteSpace=wrap;html=1;fontSize=15;fontStyle=0;strokeWidth=1.5;fillColor=#d9d9d9;", key)
+                   st + "rounded=0;whiteSpace=wrap;html=1;fontSize=15;fontStyle=0;strokeWidth=1.5;fillColor=#ffffff;", key)
 
     def rel(self, key, x, y, name, ident=False, w=None):
         w = w or max(110, self._tw(name, 13) + 56)
         h = 56
         st = "shape=rhombus;double=1;" if ident else "rhombus;"
         self._cell(name, x - w / 2, y - h / 2, w, h,
-                   st + "whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;strokeWidth=1.5;fillColor=#d9d9d9;perimeter=rhombusPerimeter;", key)
+                   st + "whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;strokeWidth=1.5;fillColor=#ffffff;perimeter=rhombusPerimeter;", key)
 
     def attr(self, key, x, y, name, kind="", owner=None, rx=None):
         rx = rx or max(38, self._tw(name, 13) / 2 + 14)
