@@ -1,7 +1,7 @@
 import subprocess
 
 FONT = "Liberation Sans, Arial, sans-serif"
-COLORS = ["#455a64", "#1f5fbf", "#b3261e", "#1b7f3b", "#8a4fbf", "#c46a00", "#0f7f86", "#5d4037", "#c2185b", "#3949ab", "#6d7a00", "#00796b", "#7b1fa2"]
+COLORS = ["#222222"]
 
 rels = [
     ("DEPARTMENT", ["Dcode", "Dname", "Office", "Phone", "Chair_iid", "Chair_start_date"], ["Dcode"]),
@@ -42,7 +42,7 @@ W = 0
 for i, (name, attrs, pk) in enumerate(rels):
     y = Y0 + i * ROW
     x = X0
-    out.append(f'<text x="{X0-12}" y="{y+20}" text-anchor="end" font-size="14" font-weight="700">{name}</text>')
+    out.append(f'<text x="{X0-12}" y="{y+20}" text-anchor="end" font-size="14" font-weight="400">{name}</text>')
     for a in attrs:
         w = len(a) * 7.4 + 22
         cells[(name, a)] = (x, y, w)
@@ -82,22 +82,22 @@ for k, (src, sa, dst, da) in enumerate(fks):
         p = [(sx, sy + CH), (sx, y1), (lane, y1), (lane, y2), (tx, y2), (tx, ty)]
     if len(sa) > 1:
         yb = sy - 5 if up else sy + CH + 5
-        out.append(f'<path d="M{sx0+4},{yb} L{sx1-4},{yb}" stroke="{c}" stroke-width="2.5"/>')
+        out.append(f'<path d="M{sx0+4},{yb} L{sx1-4},{yb}" stroke="{c}" stroke-width="1.6"/>')
         p[0] = (sx, yb)
     if len(da) > 1:
         yb = ty + CH + 5 if up else ty - 5
-        out.append(f'<path d="M{tx0+4},{yb} L{tx1-4},{yb}" stroke="{c}" stroke-width="2.5"/>')
+        out.append(f'<path d="M{tx0+4},{yb} L{tx1-4},{yb}" stroke="{c}" stroke-width="1.6"/>')
         p[-1] = (tx, yb)
     d = "M" + " L".join(f"{a},{b}" for a, b in p)
-    arrows.append(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="1.7" marker-end="url(#a{k})"/>')
+    arrows.append(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="1.1" marker-end="url(#a{k})"/>')
     arrows.append(f'<defs><marker id="a{k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="{c}"/></marker></defs>')
 
 W = int(W + 30)
 H = Y0 + len(rels) * ROW - 30
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{FONT}" fill="#111">'
        f'<rect width="{W}" height="{H}" fill="#fff"/>'
-       f'<text x="24" y="36" font-size="20" font-weight="700">Relational Schema with Referential Integrity Constraints</text>'
-       f'<text x="24" y="58" font-size="13" fill="#555">Underlined = primary key.  Each arrow runs from a foreign key to the primary key it references.</text>'
+       f'<text x="24" y="36" font-size="18" font-weight="700">Relational Schema - Course Registration Database</text>'
+       f'<text x="24" y="58" font-size="13" fill="#555">Underlined = primary key. Arrow = foreign key pointing to the key it references.</text>'
        + "".join(arrows) + "".join(out) + "</svg>")
 open("updated_schema.svg", "w").write(svg)
 subprocess.run(["rsvg-convert", "-z", "2", "-o", "updated_schema.png", "updated_schema.svg"], check=True)
