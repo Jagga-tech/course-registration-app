@@ -32,7 +32,7 @@ fks = [
     ("ENROLLMENT", ["Grade"], "GRADE_SCALE", ["Grade"]),
 ]
 
-X0 = 380
+X0 = 250
 ROW = 120
 Y0 = 110
 CH = 30
@@ -42,7 +42,7 @@ W = 0
 for i, (name, attrs, pk) in enumerate(rels):
     y = Y0 + i * ROW
     x = X0
-    out.append(f'<text x="{X0-12}" y="{y+20}" text-anchor="end" font-size="14" font-weight="400">{name}</text>')
+    out.append(f'<text x="{X0}" y="{y-9}" font-size="13.5" font-weight="700" stroke="#fff" stroke-width="6" paint-order="stroke">{name}</text>')
     for a in attrs:
         w = len(a) * 7.4 + 22
         cells[(name, a)] = (x, y, w)
@@ -67,27 +67,13 @@ for k, (src, sa, dst, da) in enumerate(fks):
     sx = (sx0 + sx1) / 2
     tx = (tx0 + tx1) / 2
     sy, ty = rowy[src], rowy[dst]
-    up = ty < sy
-    sg = ("above", src) if up else ("below", src)
-    tg = ("below", dst) if up else ("above", dst)
+    sg = ("below", src)
+    tg = ("below", dst)
     gs = gut_count.get(sg, 0); gut_count[sg] = gs + 1
     gt = gut_count.get(tg, 0); gut_count[tg] = gt + 1
-    if up:
-        y1 = sy - 30 - gs * 9
-        y2 = ty + CH + 12 + gt * 9
-        p = [(sx, sy), (sx, y1), (lane, y1), (lane, y2), (tx, y2), (tx, ty + CH)]
-    else:
-        y1 = sy + CH + 12 + gs * 9
-        y2 = ty - 30 - gt * 9
-        p = [(sx, sy + CH), (sx, y1), (lane, y1), (lane, y2), (tx, y2), (tx, ty)]
-    if len(sa) > 1:
-        yb = sy - 5 if up else sy + CH + 5
-        out.append(f'<path d="M{sx0+4},{yb} L{sx1-4},{yb}" stroke="{c}" stroke-width="1.6"/>')
-        p[0] = (sx, yb)
-    if len(da) > 1:
-        yb = ty + CH + 5 if up else ty - 5
-        out.append(f'<path d="M{tx0+4},{yb} L{tx1-4},{yb}" stroke="{c}" stroke-width="1.6"/>')
-        p[-1] = (tx, yb)
+    y1 = sy + CH + 12 + gs * 9
+    y2 = ty + CH + 12 + gt * 9
+    p = [(sx, sy + CH), (sx, y1), (lane, y1), (lane, y2), (tx, y2), (tx, ty + CH)]
     d = "M" + " L".join(f"{a},{b}" for a, b in p)
     arrows.append(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="1.1" marker-end="url(#a{k})"/>')
     arrows.append(f'<defs><marker id="a{k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="{c}"/></marker></defs>')
@@ -96,8 +82,7 @@ W = int(W + 30)
 H = Y0 + len(rels) * ROW - 30
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{FONT}" fill="#111">'
        f'<rect width="{W}" height="{H}" fill="#fff"/>'
-       f'<text x="24" y="36" font-size="18" font-weight="700">Relational Schema - Course Registration Database</text>'
-       f'<text x="24" y="58" font-size="13" fill="#555">Underlined = primary key. Arrow = foreign key pointing to the key it references.</text>'
+       f'<text x="24" y="40" font-size="18" font-weight="700">Relational Schema</text>'
        + "".join(arrows) + "".join(out) + "</svg>")
 open("updated_schema.svg", "w").write(svg)
 subprocess.run(["rsvg-convert", "-z", "2", "-o", "updated_schema.png", "updated_schema.svg"], check=True)
