@@ -1,6 +1,6 @@
 from chen import Diagram
 
-d = Diagram(1080, 1290, "Updated ER Diagram — University Course Registration System (web app version)")
+d = Diagram(1080, 1290)
 
 d.entity("dept", 540, 200, "DEPARTMENT", w=150)
 d.entity("inst", 190, 480, "INSTRUCTOR", w=140)
@@ -106,17 +106,5 @@ d.card(552, 1075, "1")
 d.text(748, 470, "prerequisite", 11.5, italic=True, color="#555", anchor="start")
 d.text(600, 600, "course", 11.5, italic=True, color="#555", anchor="start")
 
-lx, ly = 24, 1085
-d.labels.append(f'<rect x="{lx}" y="{ly}" width="330" height="190" fill="#fff" stroke="#999" stroke-width="1"/>')
-d.text(lx+14, ly+24, "Notation (Chen / Elmasri-Navathe)", 13, 700, "start")
-rows = ["Rectangle = entity;  double rectangle = weak entity",
-        "Diamond = relationship;  double = identifying",
-        "Underlined = key;  dashed underline = partial key",
-        "Double oval = multivalued;  dashed oval = derived",
-        "Double line = total participation (mandatory)",
-        "Single line = partial participation (optional)",
-        "1 / N / M = cardinality ratio (maximum)"]
-for i, r in enumerate(rows):
-    d.text(lx+14, ly+50+i*20, r, 12, 400, "start", "#333")
 
 d.save("updated_er")

@@ -45,8 +45,8 @@
 <p>Enrolling a student was the trickiest part, because the tables alone can't enforce two rules we wanted. First, a student has to pass all the prerequisites before taking a course. Second, if a section is full, the student goes on the waitlist instead. Our code checks both of these inside one transaction and locks the section while it checks, so two people enrolling at the same time can't overfill a class.</p>
 
 <h2>2. Updated ER Diagram and Relational Schema</h2>
-<figure><img src="img/updated_er.png" style="max-height:8.3in"><figcaption>Figure 1. Updated ER diagram (Chen / Elmasri–Navathe notation). Double lines are total participation; SECTION is a weak entity identified through HAS_SECTION.</figcaption></figure>
-<figure class="pb"><img src="img/updated_schema.png" style="max-height:8.6in"><figcaption>Figure 2. Relational schema. Underlined attributes are primary keys, and each arrow goes from a foreign key to the key it references.</figcaption></figure>
+<figure><img src="img/updated_er.png" style="max-height:8.3in;border:0"></figure>
+<figure class="pb"><img src="img/updated_schema.png" style="max-height:8.6in;border:0"></figure>
 
 <h2>3. Changes from the Previous Design</h2>
 <p>We kept the same entities, relationships and keys from our final ER diagram, but we changed four things once we started building. The biggest change is a new lookup table called <b>GRADE_SCALE</b> (Grade, Points, Counts_in_gpa, Is_passing). Before, nothing in the database said that an A- is worth 3.7 points or that a D doesn't count as passing. Putting that in a table lets MySQL calculate GPA and check prerequisites with simple joins, and ENROLLMENT.Grade can now be a foreign key instead of a hard-coded list. It also helps with normalization: if we stored the points in ENROLLMENT, we would have the transitive dependency enrollment key → Grade → Points.</p>
@@ -71,7 +71,7 @@
 <p>It is in 3NF because there are no transitive dependencies. A few of these would have been easy to add by accident, so we made sure to avoid them. The number of seats in a room is stored only in CLASSROOM, not in SECTION, since SECTION → (Building, Room_no) → Seats would be transitive. A course's Title and Units stay in COURSE and are not copied into SECTION or ENROLLMENT. A department's name is only in DEPARTMENT, and the other tables just store the department code. Grade points are only in GRADE_SCALE.</p>
 
 <h2>5. Integrity Constraints</h2>
-<p>Every table has a primary key, including the composite keys for SECTION (the owner's key plus the partial key, since it is a weak entity) and ENROLLMENT. We have thirteen foreign keys for referential integrity, which are the arrows in Figure 2. We also used NOT NULL on all the required attributes, UNIQUE on Dname and the email columns, and CHECK constraints for allowed values and ranges. The full script is in <code>db/schema.sql</code>. Here are two of the tables as examples:</p>
+<p>Every table has a primary key, including the composite keys for SECTION (the owner's key plus the partial key, since it is a weak entity) and ENROLLMENT. We have thirteen foreign keys for referential integrity, which are the arrows in the relational schema diagram. We also used NOT NULL on all the required attributes, UNIQUE on Dname and the email columns, and CHECK constraints for allowed values and ranges. The full script is in <code>db/schema.sql</code>. Here are two of the tables as examples:</p>
 <pre>CREATE TABLE section (
     cno VARCHAR(10) NOT NULL, semester VARCHAR(6) NOT NULL, year SMALLINT NOT NULL, sec_no CHAR(2) NOT NULL,
     days VARCHAR(5), start_time TIME, end_time TIME, capacity SMALLINT NOT NULL,
@@ -222,12 +222,12 @@ ORDER BY avg_grade_points DESC;</pre>
 <p>The app has a navigation bar with five pages: Home, Students, Sections, Enroll and Reports. On a phone, the menu turns into a button and the tables turn into cards so they are easier to read. All of our forms have labels, mark the required fields with a *, and have a Cancel button. If you already typed something into the student form, Cancel asks if you want to throw away your changes first. After you save something, the app reloads the record from MySQL and shows a green message, so you can see it was really saved.</p>
 <p>We check the input twice. The browser checks the required fields and formats first, and highlights any field that needs fixing. Then the backend checks everything again in <code>server/validate.js</code>, because someone could skip the browser and send a request directly. If MySQL itself rejects something, like a duplicate key, a foreign key that doesn't exist, or a CHECK violation, we catch the error and show a simple message, such as "A student with ID 220100148 already exists." The server never crashes or shows a raw SQL error.</p>
 <div class="two">
-  <figure><img src="img/sections.png"><figcaption>Figure 3. Section search with seat counts.</figcaption></figure>
-  <figure><img src="img/roster.png"><figcaption>Figure 4. Section roster with status and grade updates.</figcaption></figure>
+  <figure><img src="img/sections.png"><figcaption>Figure 1. Section search with seat counts.</figcaption></figure>
+  <figure><img src="img/roster.png"><figcaption>Figure 2. Section roster with status and grade updates.</figcaption></figure>
 </div>
 <div class="two">
-  <figure><img src="img/validation.png"><figcaption>Figure 5. Missing-input validation on the Add Student form.</figcaption></figure>
-  <figure style="flex:0.45"><img src="img/mobile.png"><figcaption>Figure 6. Phone layout.</figcaption></figure>
+  <figure><img src="img/validation.png"><figcaption>Figure 3. Missing-input validation on the Add Student form.</figcaption></figure>
+  <figure style="flex:0.45"><img src="img/mobile.png"><figcaption>Figure 4. Phone layout.</figcaption></figure>
 </div>
 
 <h3>Framework use (extra credit)</h3>
