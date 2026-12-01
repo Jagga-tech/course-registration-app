@@ -2,7 +2,7 @@
 
 A web application for the university course registration database we designed in the ER assignment. Users can search students and sections, add and edit students, enroll students in sections, record grades, view a student's courses (a multi-table join) and run summary reports (GROUP BY). Everything goes through a browser. No SQL or command line is needed after startup.
 
-**Demo video:** _add link here_
+**Demo video:** https://1drv.ms/f/c/8affa6b1e694c2e1/IgDR6CWSb-kRRJBLWOz_1C19AaktTWTiRtymVeIPdg2hXng?e=jeTuUc
 
 **Stack:** MySQL 8 · Node.js + Express (backend, parameterized SQL) · React + Vite (frontend) · HTML/CSS
 
